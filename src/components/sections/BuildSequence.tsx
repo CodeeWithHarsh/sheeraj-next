@@ -81,6 +81,7 @@ export default function BuildSequence() {
           start: "top top",
           end: "bottom bottom",
           scrub: 0.6,
+          fastScrollEnd: true,
         },
       });
 

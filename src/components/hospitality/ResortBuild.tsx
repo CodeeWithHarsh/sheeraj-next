@@ -50,7 +50,13 @@ export default function ResortBuild() {
 
       const tl = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: wrap.current, start: "top top", end: "bottom bottom", scrub: 0.6 },
+        scrollTrigger: {
+          trigger: wrap.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.6,
+          fastScrollEnd: true,
+        },
       });
 
       tl.to({}, { duration: 4 }, 0); // anchor total length
