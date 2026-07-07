@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
     // Filesystem cache panics on some pages (hospitality) in v16.2.x — disable for dev.
     turbopackFileSystemCacheForDev: false,
   },
+  images: {
+    // Default TTL (4h) makes the server re-decode every gallery image variant
+    // several times a day, which OOMs the 512 MB Render instance. Site imagery
+    // rarely changes; when it does, either rename the file or use a static
+    // import (content-hashed URL) as site.ts already recommends.
+    minimumCacheTTL: 2678400, // 31 days
+  },
 };
 
 export default nextConfig;
