@@ -15,6 +15,8 @@ export type FieldDef = {
   full?: boolean;
   freeText?: boolean;
   allowCustom?: boolean;
+  /** Render the field as a non-editable value locked to the first option. */
+  fixed?: boolean;
 };
 
 const DEFAULT_FIELDS: FieldDef[] = [
@@ -177,6 +179,18 @@ function Field({
     : `[border-color:var(--ui-border)] ${accentRing}`;
 
   if (def.options) {
+    if (def.fixed) {
+      return (
+        <div className={def.full ? "sm:col-span-2" : ""}>
+          <label className={`mb-1.5 block pl-1 text-[0.7rem] uppercase tracking-wider ${accentText}`}>
+            {def.label}
+          </label>
+          <div className="flex w-full items-center rounded-xl border border-(--ui-border) bg-(--ui-surface-xs) px-4 py-3.5 text-sm text-silver">
+            {def.options[0]}
+          </div>
+        </div>
+      );
+    }
     if (def.freeText) {
       const listId = `${def.name}-list`;
       return (
