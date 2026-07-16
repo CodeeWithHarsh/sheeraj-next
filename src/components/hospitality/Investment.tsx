@@ -88,14 +88,6 @@ export default function Investment() {
                 Share a few details and our investment team will send the confidential
                 deck and arrange a private walkthrough of the masterplan.
               </p>
-              <ul className="mt-6 space-y-3 text-sm text-foam/80">
-                {["Government-awarded under ANIIDCO", "Long concession periods up to 75 years", "Proven EPC builder with a 20-year record"].map((t) => (
-                  <li key={t} className="flex items-center gap-3">
-                    <span className="h-px w-6 bg-aqua/70" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
               <a
                 href={`mailto:${company.email}?subject=Investment%20Enquiry%20%E2%80%94%20Andaman%20Resort`}
                 className="mt-7 inline-block text-sm text-aqua underline-offset-4 hover:underline"
