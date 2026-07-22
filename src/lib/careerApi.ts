@@ -14,7 +14,7 @@ export type Job = {
   JobID: string;
   title: string;
   description: string;
-  category: string;
+  industry: string[];
   workingStatus: string;
   Responsibilities: string[];
   Requirements: string[];
@@ -22,4 +22,12 @@ export type Job = {
   jobType: string;
   status: boolean;
   createdAt?: string;
+  /** Legacy single-value field kept only for reading pre-migration jobs. */
+  category?: string;
 };
+
+/** Resolve a job's industries, falling back to the legacy `category` field. */
+export function jobIndustries(job: Pick<Job, "industry" | "category">): string[] {
+  if (job.industry?.length) return job.industry;
+  return job.category ? [job.category] : [];
+}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CAREER_API_BASE, type Job } from "@/lib/careerApi";
+import { CAREER_API_BASE, jobIndustries, type Job } from "@/lib/careerApi";
 
 function Helmet({ className = "h-6 w-6" }: { className?: string }) {
   return (
@@ -29,11 +29,13 @@ export default function CareersExplorer() {
       .finally(() => setLoading(false));
   }, []);
 
-  const departments = ["All", ...Array.from(new Set(jobs.map((j) => j.category)))];
+  const departments = ["All", ...Array.from(new Set(jobs.flatMap((j) => jobIndustries(j))))];
   const types = ["All", ...Array.from(new Set(jobs.map((j) => j.workingStatus)))];
 
   const filtered = jobs.filter(
-    (j) => (dept === "All" || j.category === dept) && (type === "All" || j.workingStatus === type)
+    (j) =>
+      (dept === "All" || jobIndustries(j).includes(dept)) &&
+      (type === "All" || j.workingStatus === type)
   );
 
   if (loading) {
@@ -120,7 +122,9 @@ export default function CareersExplorer() {
                 <h3 className="relative mt-5 font-serif text-2xl tracking-tight">{j.title}</h3>
                 <p className="relative mt-2 line-clamp-2 text-sm leading-relaxed text-mist">{j.description}</p>
                 <div className="relative mt-4 flex flex-wrap items-center gap-2 text-[0.7rem] uppercase tracking-wider">
-                  <span className="rounded-full bg-gold/10 px-2.5 py-1 text-gold">{j.category}</span>
+                  {jobIndustries(j).map((ind) => (
+                    <span key={ind} className="rounded-full bg-gold/10 px-2.5 py-1 text-gold">{ind}</span>
+                  ))}
                   <span className="rounded-full bg-(--ui-surface-md) px-2.5 py-1 text-mist">{j.jobType}</span>
                   <span className="rounded-full bg-(--ui-surface-md) px-2.5 py-1 text-mist">{j.workingStatus}</span>
                 </div>

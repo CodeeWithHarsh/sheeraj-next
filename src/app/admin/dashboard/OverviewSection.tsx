@@ -107,7 +107,11 @@ function RecentJobRow({ job, i }: { job: AdminJob; i: number }) {
       />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium text-silver">{job.title}</div>
-        <div className="text-xs text-mist">{job.category} · {job.jobType}</div>
+        <div className="text-xs text-mist">
+          {[...(job.industry?.length ? job.industry : job.category ? [job.category] : []), job.jobType]
+            .filter(Boolean)
+            .join(" · ")}
+        </div>
       </div>
       <span
         className={`shrink-0 rounded-full px-2.5 py-0.5 text-[0.65rem] uppercase tracking-wider ${

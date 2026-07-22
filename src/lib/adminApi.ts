@@ -7,7 +7,7 @@ export type AdminJob = {
   JobID: string;
   title: string;
   description: string;
-  category: string;
+  industry: string[];
   workingStatus: string;
   Responsibilities: string[];
   Requirements: string[];
@@ -15,9 +15,11 @@ export type AdminJob = {
   jobType: string;
   status: boolean;
   createdAt?: string;
+  /** Legacy single-value field kept only for reading pre-migration jobs. */
+  category?: string;
 };
 
-export type JobFormData = Omit<AdminJob, "JobID" | "createdAt">;
+export type JobFormData = Omit<AdminJob, "JobID" | "createdAt" | "category">;
 
 export type Application = {
   _id?: string;
@@ -93,23 +95,6 @@ export function authHeaders(): Record<string, string> {
 }
 
 /* ─── Enums ────────────────────────────────────────────────── */
-export const JOB_CATEGORIES = [
-  "Full Stack Development",
-  "Frontend Development",
-  "Backend Development",
-  "Mobile Development",
-  "DevOps",
-  "UI/UX Design",
-  "Data Science",
-  "Machine Learning",
-  "Project Management",
-  "Business Development",
-  "Marketing",
-  "Human Resources",
-  "Finance",
-  "Operations",
-] as const;
-
 export const WORKING_STATUSES = ["Remote", "On-site", "Hybrid"] as const;
 
 export const JOB_TYPES = [

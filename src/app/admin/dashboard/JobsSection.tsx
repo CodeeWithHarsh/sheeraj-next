@@ -6,7 +6,6 @@ import {
   authHeaders,
   type AdminJob,
   type JobFormData,
-  JOB_CATEGORIES,
   WORKING_STATUSES,
   JOB_TYPES,
   EXPERIENCE_LEVELS,
@@ -18,7 +17,7 @@ type FormState = JobFormData & { _id?: string };
 const EMPTY: FormState = {
   title: "",
   description: "",
-  category: "",
+  industry: [""],
   workingStatus: "On-site",
   jobType: "Full-time",
   experienceRequired: "Fresher",
@@ -80,10 +79,16 @@ function ListField({
   label,
   items,
   onChange,
+  required,
+  hint,
+  addLabel = "Add item",
 }: {
   label: string;
   items: string[];
   onChange: (v: string[]) => void;
+  required?: boolean;
+  hint?: string;
+  addLabel?: string;
 }) {
   function update(i: number, v: string) {
     const next = [...items];
@@ -95,7 +100,8 @@ function ListField({
 
   return (
     <div>
-      <Label>{label}</Label>
+      <Label required={required}>{label}</Label>
+      {hint && <p className="mb-1.5 -mt-1 text-[0.7rem] text-mist/70">{hint}</p>}
       <div className="space-y-2">
         <AnimatePresence>
           {items.map((item, i) => (
@@ -137,7 +143,7 @@ function ListField({
             <line x1="6" y1="1" x2="6" y2="11" />
             <line x1="1" y1="6" x2="11" y2="6" />
           </svg>
-          Add item
+          {addLabel}
         </button>
       </div>
     </div>
@@ -230,20 +236,15 @@ function JobPanel({
               />
             </div>
 
-            {/* Category */}
-            <div>
-              <Label required>Category</Label>
-              <select
-                value={form.category}
-                onChange={(e) => set("category", e.target.value)}
-                className={`${inputCls(!form.category)} bg-(--ui-surface-xs)`}
-              >
-                <option value="" disabled className="bg-panel">Select category…</option>
-                {JOB_CATEGORIES.map((c) => (
-                  <option key={c} value={c} className="bg-panel">{c}</option>
-                ))}
-              </select>
-            </div>
+            {/* Industry (free-text, one or more) */}
+            <ListField
+              label="Industry"
+              items={form.industry}
+              onChange={(v) => set("industry", v)}
+              required
+              hint="Type each industry manually. Add as many as apply."
+              addLabel="Add industry"
+            />
 
             {/* Job Type | Working Mode */}
             <div className="grid gap-4 sm:grid-cols-2">
@@ -376,9 +377,14 @@ function JobCard({
       <div className="min-w-0 flex-1">
         <div className="truncate font-medium text-silver">{job.title}</div>
         <div className="mt-1 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-gold/10 px-2 py-0.5 text-[0.65rem] uppercase tracking-wider text-gold">
-            {job.category}
-          </span>
+          {(job.industry?.length ? job.industry : job.category ? [job.category] : []).map((ind) => (
+            <span
+              key={ind}
+              className="rounded-full bg-gold/10 px-2 py-0.5 text-[0.65rem] uppercase tracking-wider text-gold"
+            >
+              {ind}
+            </span>
+          ))}
           <span className="rounded-full bg-(--ui-surface-md) px-2 py-0.5 text-[0.65rem] uppercase tracking-wider text-mist">
             {job.jobType}
           </span>
@@ -463,7 +469,11 @@ export default function JobsSection({
     setForm({
       title: job.title,
       description: job.description,
-      category: job.category,
+      industry: job.industry?.length
+        ? [...job.industry]
+        : job.category
+          ? [job.category] // migrate legacy single category on first edit
+          : [""],
       workingStatus: job.workingStatus,
       jobType: job.jobType,
       experienceRequired: job.experienceRequired,
@@ -476,14 +486,16 @@ export default function JobsSection({
   }
 
   const handleSave = useCallback(async () => {
-    if (!form.title.trim() || !form.description.trim() || !form.category) {
-      setSaveError("Title, description, and category are required.");
+    const industry = form.industry.map((s) => s.trim()).filter(Boolean);
+    if (!form.title.trim() || !form.description.trim() || industry.length === 0) {
+      setSaveError("Title, description, and at least one industry are required.");
       return;
     }
     setSaving(true);
     setSaveError("");
     const payload = {
       ...form,
+      industry,
       Responsibilities: form.Responsibilities.filter(Boolean),
       Requirements: form.Requirements.filter(Boolean),
     };
@@ -532,11 +544,17 @@ export default function JobsSection({
     // Optimistic update
     setJobs((prev) => prev.map((j) => (j.JobID === job.JobID ? { ...j, status: newStatus } : j)));
     try {
-      // PUT requires ALL fields — it replaces the full document
+      // PUT requires ALL fields (full document replace) and a non-empty industry.
+      // Fall back to the legacy `category` so toggling a pre-migration job still validates.
+      const industry = job.industry?.length
+        ? job.industry
+        : job.category
+          ? [job.category]
+          : [];
       const res = await fetch(`${ADMIN_API_BASE}/sheeraj-projects/job/${job.JobID}`, {
         method: "PUT",
         headers: authHeaders(),
-        body: JSON.stringify({ ...job, status: newStatus }),
+        body: JSON.stringify({ ...job, industry, status: newStatus }),
       });
       if (res.status === 403) { onUnauth(); return; }
       if (!res.ok) {

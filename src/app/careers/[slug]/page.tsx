@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import Reveal from "@/components/ui/Reveal";
 import ApplyModal from "@/components/careers/ApplyModal";
-import { CAREER_API_BASE, type Job } from "@/lib/careerApi";
+import { CAREER_API_BASE, jobIndustries, type Job } from "@/lib/careerApi";
 
 export const dynamic = "force-dynamic";
 
@@ -55,7 +55,7 @@ export default async function JobDetailPage({
           {/* main */}
           <Reveal>
             <div>
-              <span className="eyebrow">{job.category}</span>
+              <span className="eyebrow">{jobIndustries(job).join(" · ")}</span>
               <h1 className="mt-4 font-serif text-3xl leading-[1.05] tracking-tight sm:text-4xl md:text-5xl">
                 {job.title}
               </h1>
@@ -110,7 +110,7 @@ export default async function JobDetailPage({
                 </div>
                 <dl className="mt-5 space-y-4 text-sm">
                   {[
-                    ["Department", job.category],
+                    ["Industry", jobIndustries(job).join(", ")],
                     ["Type", job.workingStatus],
                     ["Work mode", job.jobType],
                     ["Experience", job.experienceRequired],
